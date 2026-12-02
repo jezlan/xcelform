@@ -10,6 +10,7 @@ from frappe import _
 from jinja2 import TemplateSyntaxError
 
 from xcelform.core.template import (
+    apply_mappings,
     attribute_lookups,
     find_placeholders,
     load_template,
@@ -33,7 +34,7 @@ LOST_FEATURES = {
 SHAPE_TAG = re.compile(rb"<(?:\w+:)?sp[\s>]")
 
 
-def check_template(file_url, content, repeat_names=(), field_checker=None):
+def check_template(file_url, content, repeat_names=(), field_checker=None, mappings=None):
     """Validate a template and return a summary. Throws if it cannot be used."""
     file_url = file_url or ""
     if file_url.lower().endswith(".xls"):
@@ -47,6 +48,9 @@ def check_template(file_url, content, repeat_names=(), field_checker=None):
 
     warnings = _lost_features(content)
     wb = load_template(content)
+    replaced = apply_mappings(wb, mappings)
+    if replaced:
+        warnings.append(_("Cell mappings replace placeholders typed in the file at: {0}").format(", ".join(replaced)))
     env = template_env()
     errors, placeholders, repeating = [], 0, {}
 

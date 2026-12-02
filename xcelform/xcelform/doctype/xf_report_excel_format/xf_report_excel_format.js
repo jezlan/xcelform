@@ -13,6 +13,11 @@ frappe.ui.form.on("XF Report Excel Format", {
 		if (field) {
 			field.df.options = { restrictions: { allowed_file_types: [".xlsx"] } };
 		}
+		if (!frappe.user.has_role("System Manager")) {
+			// XF Format Designers build templates; Python formats stay with System Managers.
+			frm.set_df_property("format_type", "options", ["Template"]);
+			frm.set_df_property("post_process_script", "read_only", 1);
+		}
 		if (!frm.is_new() && frm.doc.report) {
 			frm.add_custom_button(__("Open Report"), () => {
 				frappe.set_route("query-report", frm.doc.report);

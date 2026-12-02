@@ -24,6 +24,7 @@ You are welcome to **test, explore, and contribute**! 🚀
 ✅ **Attach or Download Excel:** Option to attach Excel to the document or directly download it  
 ✅ **Report Export:** Export Script, Query and Custom Reports to Excel with your own format, using the filters applied on screen  
 ✅ **Excel Templates (no code):** Upload the client's own Excel file with `{{ placeholders }}` and XcelForm fills in the values  
+✅ **Visual Mapper:** Click a cell, pick a field, preview with a real document. No placeholders to type  
 
 ---
 
@@ -48,6 +49,21 @@ When rows repeat, everything below moves down and formulas follow: `=SUM(D5:D5)`
 For reports, use `{{ data.<fieldname> }}` for the repeating report rows, `{{ filters.company }}`, `{{ total_row.amount }}` and `{{ report_name }}`.
 
 Optional extras on every format: a **File Name Pattern** such as `{{ doc.name }}-{{ doc.customer }}`, and a **Post-process Script** that runs after the template is filled (for example, to add a chart). Shapes, text boxes, SmartArt, pivot tables and macros are not kept; you get a warning on save if the file has them. Formats created before templates existed are set to *Script* automatically on `bench migrate`.
+
+---
+
+## 🖱️ **Visual Mapper (point and click)**
+No need to type placeholders. Upload the client's file as it is, then map its cells by clicking.
+
+1. Save a Template format with the client's `.xlsx`.
+2. Click **Visual Mapper**. The file is drawn as a grid, with its colours and merged cells.
+3. Click a cell, then pick a field from the list on the right (search by name). Fields under a child table, such as **Items**, make that row repeat once per item (marked ↻ on the row).
+4. Pick a sample document at the top and click **Preview** to see the real result.
+5. Click **Save Mappings**.
+
+Mappings are stored in the format's **Cell Mappings** table and applied on top of the uploaded file, which never changes. A mapping replaces anything typed in that cell of the file.
+
+**XF Format Designer role:** give it to people who build formats but should not write Python. They can create and edit Template formats, use the Visual Mapper and download starter templates. Script formats and post-process scripts stay with System Managers.
 
 ---
 

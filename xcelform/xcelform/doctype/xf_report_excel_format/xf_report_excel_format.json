@@ -161,7 +161,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-27 20:57:24.253427",
+ "modified": "2026-12-02 21:41:27.629730",
  "modified_by": "Administrator",
  "module": "XcelForm",
  "name": "XF Report Excel Format",
@@ -177,6 +177,18 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "XF Format Designer",
    "share": 1,
    "write": 1
   }
