@@ -1,0 +1,1025 @@
+# Translations template for XcelForm.
+# Copyright (C) 2026 Muhamed Jezlan
+# This file is distributed under the same license as the XcelForm project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: XcelForm VERSION\n"
+"Report-Msgid-Bugs-To: jezlanukh@gmail.com\n"
+"POT-Creation-Date: 2026-12-03 16:40+0000\n"
+"PO-Revision-Date: 2026-12-03 16:40+0000\n"
+"Last-Translator: jezlanukh@gmail.com\n"
+"Language-Team: jezlanukh@gmail.com\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.16.0\n"
+
+#: xcelform/core/template_check.py:88
+msgid "...and {0} more"
+msgstr ""
+
+#. Content of the 'XF Excel Format Help' (HTML) field in DocType 'XF Excel
+#. Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid ""
+"<h3>Excel Format Help</h3>\n"
+"<hr>\n"
+"<h4>Introduction</h4>\n"
+"<p>Excel Formats are generated using Python scripts in the backend. The <code>doc</code> object contains all the information about the document being exported. Additionally, you can access common utilities via the <code>frappe</code> module.</p>\n"
+"<p>For styling and formatting, the <code>openpyxl</code> library is used, and relevant modules like <code>Font</code>, <code>Alignment</code>, <code>Border</code>, <code>Side</code>, <code>PatternFill</code>, and <code>Image</code> are pre-imported for use in your script.</p>\n"
+"<hr>\n"
+"<h4>References</h4>\n"
+"<ol>\n"
+"    <li><a href=\"https://openpyxl.readthedocs.io/en/stable/\" target=\"_blank\">OpenPyXL Documentation</a></li>\n"
+"    <li><a href=\"https://frappeframework.com/docs\" target=\"_blank\">Frappe Framework Documentation</a></li>\n"
+"</ol>\n"
+"<hr>\n"
+"<h4>Example Script</h4>\n"
+"<pre><code># Access pre-imported modules\n"
+"wb = wb  # Workbook object\n"
+"ws = wb.active  # Active worksheet\n"
+"ws.title = doc.name  # Set sheet name as document name\n"
+"\n"
+"# Set header styles\n"
+"header_font = Font(bold=True)\n"
+"alignment_center = Alignment(horizontal='center')\n"
+"thin_border = Border(left=Side(style='thin'), right=Side(style='thin'), top=Side(style='thin'), bottom=Side(style='thin'))\n"
+"\n"
+"# Add header row\n"
+"headers = ['Item', 'Quantity', 'Rate', 'Amount']\n"
+"for col_num, header in enumerate(headers, 1):\n"
+"    cell = ws.cell(row=1, column=col_num, value=header)\n"
+"    cell.font = header_font\n"
+"    cell.alignment = alignment_center\n"
+"    cell.border = thin_border\n"
+"\n"
+"# Add data rows using doc object\n"
+"row = 2\n"
+"for item in doc.items:\n"
+"    ws.cell(row=row, column=1, value=item.item_name)\n"
+"    ws.cell(row=row, column=2, value=item.qty)\n"
+"    ws.cell(row=row, column=3, value=item.rate)\n"
+"    ws.cell(row=row, column=4, value=item.amount)\n"
+"    row += 1\n"
+"\n"
+"# Apply column width\n"
+"for col in range(1, 5):\n"
+"    ws.column_dimensions[get_column_letter(col)].width = 15\n"
+"\n"
+"# Save Excel output (handled automatically by the export function)\n"
+"</code></pre>\n"
+"<hr>\n"
+"<h4>Available Modules</h4>\n"
+"<ul>\n"
+"    <li><code>doc</code>: Document object that holds all form data</li>\n"
+"    <li><code>wb</code>: Excel Workbook</li>\n"
+"    <li><code>ws</code>: Worksheet (to be set manually)</li>\n"
+"    <li><code>Font</code>: Style text fonts</li>\n"
+"    <li><code>Alignment</code>: Align text in cells</li>\n"
+"    <li><code>Border</code>: Set borders for cells</li>\n"
+"    <li><code>Side</code>: Define border sides</li>\n"
+"    <li><code>PatternFill</code>: Add background color</li>\n"
+"    <li><code>Image</code>: Insert images</li>\n"
+"    <li><code>get_column_letter</code>: Get Excel column letter</li>\n"
+"</ul>\n"
+"<hr>\n"
+"<h4>Common Functions</h4>\n"
+"<table class=\"table table-bordered\">\n"
+"    <tbody>\n"
+"        <tr>\n"
+"            <td style=\"width: 30%;\"><code>doc.get_formatted('[fieldname]', [parent_doc])</code></td>\n"
+"            <td>Get document value formatted as Date, Currency, etc. Pass parent <code>doc</code> for currency type fields.</td>\n"
+"        </tr>\n"
+"        <tr>\n"
+"            <td style=\"width: 30%;\"><code>frappe.db.get_value('[doctype]', '[name]', 'fieldname')</code></td>\n"
+"            <td>Get value from another document.</td>\n"
+"        </tr>\n"
+"        <tr>\n"
+"            <td style=\"width: 30%;\"><code>frappe.utils.formatdate(date_string)</code></td>\n"
+"            <td>Format date to a readable string.</td>\n"
+"        </tr>\n"
+"        <tr>\n"
+"            <td style=\"width: 30%;\"><code>frappe.get_doc('[doctype]', '[name]')</code></td>\n"
+"            <td>Fetch a document for advanced data manipulation.</td>\n"
+"        </tr>\n"
+"    </tbody>\n"
+"</table>\n"
+msgstr ""
+
+#. Content of the 'Template Help' (HTML) field in DocType 'XF Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "<h4>How a template works</h4><p>Design the file in Excel or LibreOffice the way the client wants it, type placeholders into the cells, then upload it here. Use <b>Download Starter Template</b> to get a file with this doctype's fields already in place.</p><table class='table table-bordered'><tbody><tr><td style='width:40%'><code>{{ doc.customer_name }}</code></td><td>The field's value. If the cell holds only this, numbers and dates stay real numbers and dates, shown with the cell's Excel number format.</td></tr><tr><td style='width:40%'><code>Invoice {{ doc.name }} for {{ doc.customer }}</code></td><td>Text mixed with values.</td></tr><tr><td style='width:40%'><code>{{ items.qty }}</code></td><td><code>items</code> is a child table, so this row repeats once per item. Every cell in a repeating row should use the same table.</td></tr><tr><td style='width:40%'><code>{{ items|length }}</code></td><td>Number of rows in a child table (in a normal cell).</td></tr><tr><td style='width:40%'><code>{{ doc.items[0].item_code }}</code></td><td>One specific child row.</td></tr><tr><td style='width:40%'><code>{{ frappe.db.get_value(\"Customer\", doc.customer, \"tax_id\") }}</code></td><td>A value from another document, the same as in print formats.</td></tr><tr><td style='width:40%'><code>{{ frappe.format(doc.grand_total, {\"fieldtype\": \"Currency\"}) }}</code></td><td>A formatted value, as text.</td></tr></tbody></table><p>Everything else in the file is kept: styles, merged cells, column widths, number formats, formulas, conditional formatting, dropdowns, images and print settings. When rows repeat, everything below moves down and formulas follow, so <code>=SUM(D5:D5)</code> under a repeating row 5 becomes <code>=SUM(D5:D7)</code> for three rows.</p><p>Shapes, text boxes, SmartArt, pivot tables and macros are not kept. You'll see a warning when you save if the file has them.</p>"
+msgstr ""
+
+#. Content of the 'Template Help' (HTML) field in DocType 'XF Report Excel
+#. Format'
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "<h4>How a template works</h4><p>Design the file in Excel or LibreOffice, type placeholders into the cells, then upload it here. Column fieldnames are shown in the report's <b>Pick Columns</b> menu, or in the script report's code.</p><table class='table table-bordered'><tbody><tr><td style='width:40%'><code>{{ data.amount }}</code></td><td>A report column, by its fieldname. The row repeats once per report row.</td></tr><tr><td style='width:40%'><code>{{ filters.company }}</code></td><td>A filter value applied on the report.</td></tr><tr><td style='width:40%'><code>{{ total_row.amount }}</code></td><td>The report's total row (when the report has one).</td></tr><tr><td style='width:40%'><code>{{ report_name }}</code></td><td>The report's name.</td></tr><tr><td style='width:40%'><code>{{ data|length }}</code></td><td>Number of report rows (in a normal cell).</td></tr></tbody></table><p>Everything else in the file is kept: styles, merged cells, column widths, number formats, formulas, conditional formatting, dropdowns, images and print settings. When rows repeat, everything below moves down and formulas follow, so <code>=SUM(D5:D5)</code> under a repeating row 5 becomes <code>=SUM(D5:D7)</code> for three rows.</p><p>Shapes, text boxes, SmartArt, pivot tables and macros are not kept. You'll see a warning when you save if the file has them.</p>"
+msgstr ""
+
+#. Content of the 'Script Help' (HTML) field in DocType 'XF Report Excel
+#. Format'
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid ""
+"<h4>Report Excel Format help</h4>\n"
+"<p>The script runs in Frappe's server-script sandbox each time someone exports the report. It must build the workbook in <code>wb</code>.</p>\n"
+"<table class=\"table table-bordered\">\n"
+"<tbody>\n"
+"<tr><td style=\"width:30%\"><code>report_name</code></td><td>Name of the report being exported</td></tr>\n"
+"<tr><td><code>filters</code></td><td>Filter values the user applied, as a dict</td></tr>\n"
+"<tr><td><code>columns</code></td><td>List of dicts with <code>fieldname</code>, <code>label</code>, <code>fieldtype</code>, <code>options</code>, <code>width</code></td></tr>\n"
+"<tr><td><code>data</code></td><td>Report rows, as a list of dicts keyed by fieldname (total row removed)</td></tr>\n"
+"<tr><td><code>total_row</code></td><td>The report's total row as a dict, or <code>None</code></td></tr>\n"
+"<tr><td><code>wb</code>, <code>ws</code></td><td>The openpyxl workbook and its active sheet</td></tr>\n"
+"<tr><td><code>Font</code>, <code>Alignment</code>, <code>Border</code>, <code>Side</code>, <code>PatternFill</code>, <code>Image</code>, <code>get_column_letter</code></td><td>openpyxl helpers. Other openpyxl names can be imported with <code>from openpyxl... import Name</code></td></tr>\n"
+"<tr><td><code>xf.write_table(ws, columns, data, start_row=1, start_col=1, total_row=None, header=True)</code></td><td>Writes a styled table with number and date formats. Returns the first empty row after it</td></tr>\n"
+"<tr><td><code>xf.autofit_columns(ws)</code></td><td>Sets column widths from their content</td></tr>\n"
+"<tr><td><code>xf.number_format(fieldtype)</code></td><td>Excel number format for a Frappe fieldtype</td></tr>\n"
+"<tr><td><code>frappe</code></td><td>The same safe <code>frappe</code> object Server Scripts use</td></tr>\n"
+"</tbody>\n"
+"</table>\n"
+"<p>Supported report types: Script Report, Query Report and Custom Report.</p>"
+msgstr ""
+
+#. Content of the 'Mapping Help' (HTML) field in DocType 'XF Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "<p class='text-muted'>Cells set with the <b>Visual Mapper</b> button. They are applied on top of the uploaded file, which stays unchanged. A mapping replaces anything typed in that cell of the file.</p>"
+msgstr ""
+
+#. Description of the 'Cell' (Data) field in DocType 'XF Cell Mapping'
+#: xcelform/xcelform/doctype/xf_cell_mapping/xf_cell_mapping.json
+msgid "A cell address such as B5"
+msgstr ""
+
+#. Label of the allowed_doctypes (Table MultiSelect) field in DocType 'XF
+#. Settings'
+#: xcelform/xcelform/doctype/xf_settings/xf_settings.json
+msgid "Allowed Doctypes"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:266
+msgid "Apply"
+msgstr ""
+
+#. Label of the attach_on_submit (Check) field in DocType 'XF Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "Attach on Submit"
+msgstr ""
+
+#. Description of the 'Attach on Submit' (Check) field in DocType 'XF Excel
+#. Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "Attach this Excel file to the document automatically when it is submitted."
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:60
+msgid "Attach to Document"
+msgstr ""
+
+#: xcelform/public/js/report_export.js:111
+#: xcelform/public/js/visual_mapper.js:392
+msgid "Building preview..."
+msgstr ""
+
+#. Label of the cell (Data) field in DocType 'XF Cell Mapping'
+#: xcelform/xcelform/doctype/xf_cell_mapping/xf_cell_mapping.json
+msgid "Cell"
+msgstr ""
+
+#. Label of the expression (Small Text) field in DocType 'XF Cell Mapping'
+#: xcelform/xcelform/doctype/xf_cell_mapping/xf_cell_mapping.json
+msgid "Cell Content"
+msgstr ""
+
+#. Label of the section_break_mappings (Section Break) field in DocType 'XF
+#. Excel Format'
+#. Label of the mappings (Table) field in DocType 'XF Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "Cell Mappings"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:262
+msgid "Cell content"
+msgstr ""
+
+#: xcelform/core/template.py:131
+msgid "Cell mapping {0} is inside a merged cell. Map its top-left cell instead."
+msgstr ""
+
+#: xcelform/core/template.py:123
+msgid "Cell mapping {0}: the template has no sheet named {1}."
+msgstr ""
+
+#: xcelform/core/template.py:128
+msgid "Cell mapping {0}: {1} is not a cell address like B5."
+msgstr ""
+
+#: xcelform/core/template_check.py:53
+msgid "Cell mappings replace placeholders typed in the file at: {0}"
+msgstr ""
+
+#: xcelform/api/bulk.py:18
+msgid "Choose one sheet per document or a ZIP file."
+msgstr ""
+
+#: xcelform/xcelform/hooks/xf_excel_utils.py:18
+msgid "Choose to attach, download or preview the Excel file."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:245
+msgid "Click a cell in the template."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:341
+msgid "Comparing the file with {0}..."
+msgstr ""
+
+#: xcelform/public/js/list_export.js:116
+#: xcelform/public/js/report_export.js:157
+msgid "Could not reach the server. Check your connection and try again."
+msgstr ""
+
+#. Label of the is_default (Check) field in DocType 'XF Report Excel Format'
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Default for this Report"
+msgstr ""
+
+#. Label of the doc_type (Link) field in DocType 'XF Allowed Doctypes'
+#. Label of the doc_type (Link) field in DocType 'XF Excel Format'
+#: xcelform/xcelform/doctype/xf_allowed_doctypes/xf_allowed_doctypes.json
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "Doctype"
+msgstr ""
+
+#: xcelform/public/js/report_export.js:91
+msgid "Download"
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:65
+msgid "Download Excel"
+msgstr ""
+
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.js:29
+msgid "Download Starter Template"
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:107
+msgid "Downloading Excel..."
+msgstr ""
+
+#. Label of the enable (Check) field in DocType 'XF Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "Enable"
+msgstr ""
+
+#. Label of the enabled (Check) field in DocType 'XF Report Excel Format'
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Enabled"
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:52
+#: xcelform/public/js/list_export.js:49 xcelform/public/js/report_export.js:77
+msgid "Excel Format"
+msgstr ""
+
+#: xcelform/core/pipeline.py:30
+msgid "Excel Format {0} has no script."
+msgstr ""
+
+#: xcelform/integrations/auto_email_report.py:46
+msgid "Excel Format {0} is for report {1}, but this Auto Email Report sends {2}."
+msgstr ""
+
+#: xcelform/integrations/notification.py:26
+msgid "Excel Format {0} is for {1}, but this notification is for {2}."
+msgstr ""
+
+#: xcelform/api/report_export.py:76
+msgid "Excel Format {0} is not enabled for report {1}."
+msgstr ""
+
+#: xcelform/xcelform/hooks/xf_excel_utils.py:79
+msgid "Excel Format {0} is not enabled for {1}."
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:128
+#: xcelform/public/js/report_export.js:116
+msgid "Excel Preview"
+msgstr ""
+
+#. Label of the template_file (Attach) field in DocType 'XF Excel Format'
+#. Label of the template_file (Attach) field in DocType 'XF Report Excel
+#. Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Excel Template (.xlsx)"
+msgstr ""
+
+#: xcelform/public/js/report_export.js:149
+msgid "Excel downloaded"
+msgstr ""
+
+#: xcelform/public/js/list_export.js:102
+msgid "Excel export downloaded"
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:95
+msgid "Excel file attached"
+msgstr ""
+
+#: xcelform/core/sandbox.py:65
+msgid "Excel format error"
+msgstr ""
+
+#: xcelform/core/sandbox.py:33
+msgid "Excel format scripts are disabled"
+msgstr ""
+
+#: xcelform/sources/report.py:34
+msgid "Excel formats cannot export a {0}. Supported types: {1}."
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:70
+#: xcelform/public/js/list_export.js:73
+msgid "Export"
+msgstr ""
+
+#: xcelform/public/js/format_io.js:7
+msgid "Export as .json"
+msgstr ""
+
+#: xcelform/public/js/report_export.js:156
+#: xcelform/public/js/report_export.js:195
+msgid "Export failed"
+msgstr ""
+
+#: xcelform/public/js/report_export.js:74
+msgid "Export {0} to Excel"
+msgstr ""
+
+#: xcelform/public/js/list_export.js:45
+msgid "Export {0} {1} to Excel"
+msgstr ""
+
+#: xcelform/public/js/list_export.js:108
+msgid "Exporting {0} documents in the background. You'll get a notification with the file."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:361
+msgid "Extra sample rows hidden in the export: {0}"
+msgstr ""
+
+#. Label of the file_name_pattern (Data) field in DocType 'XF Excel Format'
+#. Label of the file_name_pattern (Data) field in DocType 'XF Report Excel
+#. Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "File Name Pattern"
+msgstr ""
+
+#: xcelform/core/template_check.py:43
+msgid "Files with macros (.xlsm) are not supported. Save the file as .xlsx (macros are removed)."
+msgstr ""
+
+#: xcelform/core/template_check.py:90
+msgid "Fix these cells in the template and upload it again:"
+msgstr ""
+
+#. Description of the 'File Name Pattern' (Data) field in DocType 'XF Excel
+#. Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "For example {{ doc.name }}-{{ doc.customer }}. Leave empty for the default name."
+msgstr ""
+
+#. Description of the 'File Name Pattern' (Data) field in DocType 'XF Report
+#. Excel Format'
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "For example {{ report_name }} {{ filters.from_date }}. Leave empty for the default name."
+msgstr ""
+
+#. Label of the section_break_format (Section Break) field in DocType 'XF Excel
+#. Format'
+#. Label of the section_break_format (Section Break) field in DocType 'XF
+#. Report Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Format"
+msgstr ""
+
+#. Label of the name1 (Data) field in DocType 'XF Report Excel Format'
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Format Name"
+msgstr ""
+
+#. Label of the format_type (Select) field in DocType 'XF Excel Format'
+#. Label of the format_type (Select) field in DocType 'XF Report Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Format Type"
+msgstr ""
+
+#: xcelform/public/js/format_io.js:14
+msgid "Import Format"
+msgstr ""
+
+#: xcelform/api/format_io.py:66
+msgid "Imported Format"
+msgstr ""
+
+#: xcelform/public/js/format_io.js:26
+msgid "Importing..."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:261
+msgid "In the uploaded file"
+msgstr ""
+
+#: xcelform/core/sandbox.py:84
+msgid "Invalid script"
+msgstr ""
+
+#: xcelform/core/template.py:112
+msgid "Invalid template"
+msgstr ""
+
+#. Label of the is_default (Check) field in DocType 'XF Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "Is Default "
+msgstr ""
+
+#: xcelform/core/sandbox.py:81
+msgid "Line {0}: {1}"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:260
+msgid "Mapped"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:89
+msgid "Mapped here"
+msgstr ""
+
+#. Label of the mapping_help (HTML) field in DocType 'XF Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "Mapping Help"
+msgstr ""
+
+#. Label of the name1 (Data) field in DocType 'XF Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "Name"
+msgstr ""
+
+#: xcelform/public/js/report_export.js:69
+msgid "No enabled Excel format exists for this report."
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:44
+#: xcelform/public/js/list_export.js:40
+msgid "No enabled Excel format exists for {0}."
+msgstr ""
+
+#: xcelform/api/report_export.py:77
+msgid "No enabled default Excel Format is set for report {0}."
+msgstr ""
+
+#: xcelform/xcelform/hooks/xf_excel_utils.py:80
+msgid "No enabled default Excel Format is set for {0}."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:289
+msgid "No matching fields"
+msgstr ""
+
+#: xcelform/core/template_check.py:94
+msgid "No {{ }} placeholders were found, so every export will be the file as uploaded."
+msgstr ""
+
+#: xcelform/core/template_check.py:100
+msgid "Not kept in the exported file:"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:366
+msgid "Nothing new to suggest."
+msgstr ""
+
+#: xcelform/api/mapper.py:51
+msgid "Number of rows in {0}"
+msgstr ""
+
+#: xcelform/core/template_check.py:41
+msgid "Old .xls files are not supported. Open the file in Excel and save it as .xlsx."
+msgstr ""
+
+#: xcelform/public/js/list_export.js:60
+msgid "One file per document (ZIP)"
+msgstr ""
+
+#: xcelform/core/bulk.py:52
+msgid "One sheet per document needs a template with a single sheet. Choose a ZIP file instead."
+msgstr ""
+
+#: xcelform/core/bulk.py:49
+msgid "One sheet per document works with Template formats. Choose a ZIP file for Script formats."
+msgstr ""
+
+#: xcelform/public/js/list_export.js:61
+msgid "One workbook, one sheet per document"
+msgstr ""
+
+#: xcelform/api/format_io.py:26
+msgid "Only XcelForm formats can be exported."
+msgstr ""
+
+#: xcelform/core/pipeline.py:112
+msgid "Only a System Manager can change the post-process script."
+msgstr ""
+
+#: xcelform/core/pipeline.py:108
+msgid "Only a System Manager can create or change Script formats."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:226
+msgid "Only the first 300 rows and 40 columns are shown."
+msgstr ""
+
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.js:23
+msgid "Open Report"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:24
+msgid "Opening the template..."
+msgstr ""
+
+#. Description of the 'Post-process Script' (Code) field in DocType 'XF Excel
+#. Format'
+#. Description of the 'Post-process Script' (Code) field in DocType 'XF Report
+#. Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Optional Python that runs after the template is filled, with the same variables as a script format (wb, ws, xf...). Use it for things a template can't do, such as adding a chart. Needs server scripts enabled."
+msgstr ""
+
+#: xcelform/public/js/list_export.js:57
+msgid "Output"
+msgstr ""
+
+#: xcelform/api/v1.py:23
+msgid "Pass a doctype or a report."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:264
+msgid "Pick a field below, or type text with {{ placeholders }}."
+msgstr ""
+
+#: xcelform/core/starter.py:31
+msgid "Pick a regular doctype, not a child table or a single doctype."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:247
+msgid "Pick a sample document above and click Preview to see the result. Click Save Mappings when you're done."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:381
+msgid "Pick a sample {0} first."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:332
+msgid "Pick the {0} that the uploaded file was made from, then click Suggest from Sample."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:88
+msgid "Placeholder in the file"
+msgstr ""
+
+#. Label of the post_process_script (Code) field in DocType 'XF Excel Format'
+#. Label of the post_process_script (Code) field in DocType 'XF Report Excel
+#. Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Post-process Script"
+msgstr ""
+
+#. Label of the section_break_post_process (Section Break) field in DocType 'XF
+#. Excel Format'
+#. Label of the section_break_post_process (Section Break) field in DocType 'XF
+#. Report Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Post-process Script (optional)"
+msgstr ""
+
+#: xcelform/public/js/report_export.js:138
+msgid "Preparing Excel..."
+msgstr ""
+
+#: xcelform/public/js/list_export.js:84
+msgid "Preparing {0} files..."
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:110
+#: xcelform/public/js/report_export.js:96
+#: xcelform/public/js/visual_mapper.js:48
+msgid "Preview"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:397
+msgid "Preview with {0}"
+msgstr ""
+
+#. Label of the python_script (Code) field in DocType 'XF Excel Format'
+#. Label of the python_script (Code) field in DocType 'XF Report Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Python Script"
+msgstr ""
+
+#. Label of the report (Link) field in DocType 'XF Report Excel Format'
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Report"
+msgstr ""
+
+#. Label of the report_type (Data) field in DocType 'XF Report Excel Format'
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Report Type"
+msgstr ""
+
+#: xcelform/sources/report.py:18
+msgid "Report filters must be a JSON object."
+msgstr ""
+
+#: xcelform/sources/report.py:49
+msgid "Report not generated yet"
+msgstr ""
+
+#: xcelform/sources/report.py:31
+msgid "Report {0} not found"
+msgstr ""
+
+#: xcelform/api/mapper.py:45
+msgid "Row No."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:91
+msgid "Row repeats"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:312
+msgid "Row {0} already repeats for {1}. A row can repeat for one table only, so put {2} fields in another row."
+msgstr ""
+
+#: xcelform/core/template.py:263
+msgid "Row {0} on sheet {1} uses both {2} and {3}. A row can repeat for one table only."
+msgstr ""
+
+#: xcelform/core/template_check.py:98 xcelform/public/js/visual_mapper.js:358
+msgid "Rows repeating for {0}: {1}"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:107
+msgid "Sample {0} for Preview"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:46
+msgid "Save Mappings"
+msgstr ""
+
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.js:44
+msgid "Save the format first, then open the Visual Mapper."
+msgstr ""
+
+#. Option for the 'Format Type' (Select) field in DocType 'XF Excel Format'
+#. Label of the section_break_hxbh (Section Break) field in DocType 'XF Excel
+#. Format'
+#. Option for the 'Format Type' (Select) field in DocType 'XF Report Excel
+#. Format'
+#. Label of the section_break_script (Section Break) field in DocType 'XF
+#. Report Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Script"
+msgstr ""
+
+#. Label of the section_break_rtyw (Section Break) field in DocType 'XF Excel
+#. Format'
+#. Label of the section_break_help (Section Break) field in DocType 'XF Report
+#. Excel Format'
+#. Label of the script_help (HTML) field in DocType 'XF Report Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Script Help"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:269
+msgid "Search fields..."
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:49
+msgid "Select Excel Format"
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:27
+msgid "Select an Excel format!"
+msgstr ""
+
+#: xcelform/core/bulk.py:29
+msgid "Select at least one document."
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:76
+msgid "Select either 'Attach to Document' or 'Download Excel'."
+msgstr ""
+
+#: xcelform/public/js/list_export.js:35
+msgid "Select the documents to export first."
+msgstr ""
+
+#: xcelform/public/js/report_export.js:63
+msgid "Set the required filters first"
+msgstr ""
+
+#. Label of the sheet (Data) field in DocType 'XF Cell Mapping'
+#: xcelform/xcelform/doctype/xf_cell_mapping/xf_cell_mapping.json
+msgid "Sheet"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:86
+msgid "Suggest from Sample"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:365
+msgid "Suggested cells are marked in orange. Check them, fix any that are wrong, then Save Mappings."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:90
+msgid "Suggested, please check"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:368
+msgid "Suggestions"
+msgstr ""
+
+#. Name of a role
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+#: xcelform/xcelform/doctype/xf_settings/xf_settings.json
+msgid "System Manager"
+msgstr ""
+
+#. Option for the 'Format Type' (Select) field in DocType 'XF Excel Format'
+#. Option for the 'Format Type' (Select) field in DocType 'XF Report Excel
+#. Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Template"
+msgstr ""
+
+#. Label of the section_break_template_help (Section Break) field in DocType
+#. 'XF Excel Format'
+#. Label of the template_help (HTML) field in DocType 'XF Excel Format'
+#. Label of the section_break_template_help (Section Break) field in DocType
+#. 'XF Report Excel Format'
+#. Label of the template_help (HTML) field in DocType 'XF Report Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Template Help"
+msgstr ""
+
+#: xcelform/core/pipeline.py:88
+msgid "Template checked"
+msgstr ""
+
+#: xcelform/core/template.py:248 xcelform/core/template.py:423
+msgid "Template error"
+msgstr ""
+
+#: xcelform/core/template_check.py:91
+msgid "Template has errors"
+msgstr ""
+
+#. Description of the 'Format Type' (Select) field in DocType 'XF Excel Format'
+#. Description of the 'Format Type' (Select) field in DocType 'XF Report Excel
+#. Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "Template: upload an Excel file with {{ placeholders }}. Script: build the sheet with Python."
+msgstr ""
+
+#: xcelform/core/sandbox.py:64
+msgid "The Excel format script failed: {0}"
+msgstr ""
+
+#: xcelform/core/sandbox.py:70
+msgid "The Excel format script must leave an openpyxl workbook in the variable 'wb'."
+msgstr ""
+
+#: xcelform/public/js/report_export.js:86
+msgid "The export uses the filters currently applied to the report."
+msgstr ""
+
+#: xcelform/api/format_io.py:51
+msgid "The file is too large to be an XcelForm format."
+msgstr ""
+
+#: xcelform/core/pipeline.py:41 xcelform/core/pipeline.py:96
+msgid "The file name pattern has an error: {0}"
+msgstr ""
+
+#: xcelform/core/sandbox.py:83
+msgid "The script has an error. {0}"
+msgstr ""
+
+#: xcelform/public/js/report_export.js:196
+msgid "The server could not build the Excel file."
+msgstr ""
+
+#: xcelform/core/template.py:111
+msgid "The template could not be opened. Save it as an Excel Workbook (.xlsx) and upload it again."
+msgstr ""
+
+#: xcelform/core/pipeline.py:67
+msgid "The template file {0} is missing on the server. Upload it again."
+msgstr ""
+
+#: xcelform/core/pipeline.py:62
+msgid "The template file {0} was not found. Upload it again."
+msgstr ""
+
+#: xcelform/api/format_io.py:76
+msgid "The template inside this file is damaged."
+msgstr ""
+
+#: xcelform/core/template_check.py:47
+msgid "The template is larger than {0} MB."
+msgstr ""
+
+#: xcelform/core/template_check.py:45
+msgid "The template must be an Excel workbook (.xlsx)."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:246
+msgid "Then pick the field that should appear there. Fields from a child table, such as Items, make that row repeat once per item."
+msgstr ""
+
+#: xcelform/core/pipeline.py:59
+msgid "This Excel Format has no template file. Upload one first."
+msgstr ""
+
+#: xcelform/api/format_io.py:55 xcelform/api/format_io.py:58
+msgid "This is not an XcelForm format file."
+msgstr ""
+
+#: xcelform/core/starter.py:77
+msgid "Total"
+msgstr ""
+
+#: xcelform/public/js/list_export.js:68
+msgid "Up to 50 documents download right away. Larger exports are built in the background and you get a notification with the file."
+msgstr ""
+
+#: xcelform/api/mapper.py:85
+msgid "Upload an Excel template and save the format before opening the Visual Mapper."
+msgstr ""
+
+#: xcelform/core/pipeline.py:81
+msgid "Upload the Excel template, or set Format Type to Script."
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:267
+msgid "Use file's content"
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:26
+#: xcelform/public/js/add_custom_button.js:75
+msgid "Validation Error"
+msgstr ""
+
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.js:39
+msgid "Visual Mapper"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:43
+msgid "Visual Mapper: {0}"
+msgstr ""
+
+#. Description of the 'Cell Content' (Small Text) field in DocType 'XF Cell
+#. Mapping'
+#: xcelform/xcelform/doctype/xf_cell_mapping/xf_cell_mapping.json
+msgid "What the cell should contain, such as {{ doc.customer_name }}. Leave empty to blank the cell."
+msgstr ""
+
+#: xcelform/core/pipeline.py:77
+msgid "Write the Python script, or set Format Type to Template."
+msgstr ""
+
+#. Name of a DocType
+#: xcelform/xcelform/doctype/xf_allowed_doctypes/xf_allowed_doctypes.json
+msgid "XF Allowed Doctypes"
+msgstr ""
+
+#. Name of a DocType
+#: xcelform/xcelform/doctype/xf_cell_mapping/xf_cell_mapping.json
+msgid "XF Cell Mapping"
+msgstr ""
+
+#: xcelform/public/js/add_custom_button.js:12
+#: xcelform/public/js/list_export.js:22 xcelform/public/js/report_export.js:13
+msgid "XF Excel Export"
+msgstr ""
+
+#. Name of a DocType
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "XF Excel Format"
+msgstr ""
+
+#. Label of the xf_excel_format_help (HTML) field in DocType 'XF Excel Format'
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+msgid "XF Excel Format Help"
+msgstr ""
+
+#. Name of a role
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.json
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "XF Format Designer"
+msgstr ""
+
+#. Name of a DocType
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.json
+msgid "XF Report Excel Format"
+msgstr ""
+
+#. Name of a DocType
+#: xcelform/xcelform/doctype/xf_settings/xf_settings.json
+msgid "XF Settings"
+msgstr ""
+
+#: xcelform/core/sandbox.py:29
+msgid "XcelForm runs Excel format scripts in Frappe's sandbox, which is turned off on this server. Ask your administrator to run: bench set-config -g server_script_enabled 1"
+msgstr ""
+
+#: xcelform/core/bulk.py:31
+msgid "You can export up to {0} documents at a time."
+msgstr ""
+
+#: xcelform/api/bulk.py:50
+msgid "Your XcelForm export of {0} failed. See the Error Log."
+msgstr ""
+
+#: xcelform/api/bulk.py:45
+msgid "Your XcelForm export of {0} {1} is ready"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:282
+msgid "row repeats"
+msgstr ""
+
+#: xcelform/core/template_check.py:120
+msgid "shapes and text boxes (use a picture instead)"
+msgstr ""
+
+#: xcelform/public/js/visual_mapper.js:356
+msgid "{0} cells mapped from {1}."
+msgstr ""
+
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.py:22
+msgid "{0} is a {1}. Excel formats work with: {2}."
+msgstr ""
+
+#: xcelform/xcelform/doctype/xf_excel_format/xf_excel_format.py:27
+msgid "{0} is already the default Excel Format for {1}. Untick it there first."
+msgstr ""
+
+#: xcelform/xcelform/doctype/xf_report_excel_format/xf_report_excel_format.py:37
+msgid "{0} is already the default format for {1}. Untick it there first."
+msgstr ""
+
+#: xcelform/core/template_check.py:96
+msgid "{0} placeholders found."
+msgstr ""
+
+#: xcelform/sources/report.py:45
+msgid "{0} runs in the background. Open the report, click Generate New Report with these filters, wait for it to finish, then export again."
+msgstr ""
+
+#: xcelform/core/template.py:254
+msgid "{0} uses {1} together. A row can repeat for one table only."
+msgstr ""
+
+#: xcelform/integrations/submit.py:26
+msgid "{0} was submitted, but the Excel file from format {1} could not be attached. See the Error Log."
+msgstr ""
+
+#: xcelform/sources/document.py:41
+msgid "{0}.{1} is not a field of {2}"
+msgstr ""
+
+#: xcelform/core/template_check.py:72
+msgid "{0}: row {1} uses both {2} and {3}. A row can repeat for one table only."
+msgstr ""
+
+#: xcelform/core/template.py:247 xcelform/core/template.py:420
+#: xcelform/core/template_check.py:65 xcelform/core/template_check.py:80
+msgid "{0}: {1}"
+msgstr ""
+
