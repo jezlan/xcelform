@@ -5,7 +5,7 @@ from frappe import _
 from frappe.utils import cint
 
 from xcelform.core.output import download_response, preview_response, workbook_bytes
-from xcelform.core.pipeline import FORMAT_FIELDS, build_workbook, render_file_name
+from xcelform.core.pipeline import FORMAT_FIELDS, build_workbook, get_mappings, render_file_name
 from xcelform.core.preview import generate_excel_preview, rgb_to_hex  # noqa: F401 - kept for existing imports
 from xcelform.core.starter import build_starter_template
 from xcelform.sources.document import get_document, get_tables
@@ -67,4 +67,5 @@ def get_document_format(doctype, excel_format=None):
         if excel_format:
             frappe.throw(_("Excel Format {0} is not enabled for {1}.").format(excel_format, doctype))
         frappe.throw(_("No enabled default Excel Format is set for {0}.").format(doctype))
+    fmt.mappings = get_mappings(fmt.name)
     return fmt

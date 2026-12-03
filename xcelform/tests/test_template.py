@@ -206,6 +206,20 @@ class TestTemplateEngine(IntegrationTestCase):
         ws = load_workbook(BytesIO(save(wb))).active
         self.assertEqual((ws["A2"].value, ws["A2"].data_type), ("=1+1", "s"))
 
+    def test_mappings_set_cells_before_filling(self):
+        doc, items = make_invoice(2)
+        mappings = [
+            {"sheet": "Invoice", "cell": "A2", "expression": "Bill to"},
+            {"sheet": "Invoice", "cell": "C5", "expression": "{{ items.rate * 2 }}"},
+            {"sheet": "Invoice", "cell": "A7", "expression": ""},
+        ]
+        ws = fill_template(self.template, {"doc": doc}, {"items": items}, mappings)["Invoice"]
+        self.assertEqual([ws["A2"].value, ws["C5"].value, ws["C6"].value, ws["A8"].value], ["Bill to", 21, 21, None])
+
+        with self.assertRaises(frappe.ValidationError) as ctx:
+            fill_template(self.template, {"doc": doc}, {"items": items}, [{"sheet": "Invoice", "cell": "B1", "expression": "x"}])
+        self.assertIn("merged cell", str(ctx.exception))
+
     def test_one_row_cannot_repeat_for_two_tables(self):
         wb = Workbook()
         wb.active["A1"], wb.active["B1"] = "{{ items.qty }}", "{{ taxes.rate }}"

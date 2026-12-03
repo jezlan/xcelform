@@ -39,15 +39,17 @@ REF_PART = re.compile(r"^(?P<col>\$?[A-Za-z]{1,3})?(?P<row_abs>\$)?(?P<row>[1-9]
 DATE_TYPES = ("Date", "Datetime")
 
 
-def fill_template(content, context, repeat_sources=None):
+def fill_template(content, context, repeat_sources=None, mappings=None):
     """Return an openpyxl Workbook built from the template bytes `content`.
 
     `context` holds the names placeholders can use (for example `doc`). `repeat_sources`
     maps a name to a list of records; a row using that name repeats once per record,
-    with the name bound to the current record.
+    with the name bound to the current record. `mappings` (from the visual mapper) set
+    the content of cells before filling, so the uploaded file itself stays untouched.
     """
     repeat_sources = repeat_sources or {}
     wb = load_template(content)
+    apply_mappings(wb, mappings)
     env = template_env()
     base_context = {**repeat_sources, **context}
 
@@ -71,6 +73,30 @@ def load_template(content):
             _("The template could not be opened. Save it as an Excel Workbook (.xlsx) and upload it again."),
             title=_("Invalid template"),
         )
+
+
+def apply_mappings(wb, mappings):
+    """Write mapped cell contents into the workbook. Returns the cells whose own content was replaced."""
+    replaced = []
+    for mapping in mappings or []:
+        sheet, coordinate = (mapping.get("sheet") or "").strip(), (mapping.get("cell") or "").strip().upper()
+        label = html.escape(f"{sheet}!{coordinate}")
+        if sheet not in wb.sheetnames:
+            frappe.throw(_("Cell mapping {0}: the template has no sheet named {1}.").format(label, html.escape(sheet)))
+        ws = wb[sheet]
+        try:
+            coordinate_from_string(coordinate)
+        except Exception:
+            frappe.throw(_("Cell mapping {0}: {1} is not a cell address like B5.").format(label, html.escape(coordinate)))
+        cell = ws[coordinate]
+        if isinstance(cell, MergedCell):
+            frappe.throw(_("Cell mapping {0} is inside a merged cell. Map its top-left cell instead.").format(label))
+        if isinstance(cell.value, str) and "{{" in cell.value:
+            replaced.append(f"{sheet}!{coordinate}")
+        cell.value = mapping.get("expression") or None
+        if cell.data_type == "f":
+            cell.data_type = "s"  # mapped content is text with placeholders, not a formula
+    return replaced
 
 
 def template_env():

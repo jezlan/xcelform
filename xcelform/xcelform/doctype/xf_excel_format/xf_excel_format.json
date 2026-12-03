@@ -16,6 +16,9 @@
   "template_file",
   "column_break_format",
   "file_name_pattern",
+  "section_break_mappings",
+  "mapping_help",
+  "mappings",
   "section_break_post_process",
   "post_process_script",
   "section_break_template_help",
@@ -93,6 +96,26 @@
   },
   {
    "collapsible": 1,
+   "collapsible_depends_on": "eval:(doc.mappings || []).length",
+   "depends_on": "eval:doc.format_type=='Template'",
+   "fieldname": "section_break_mappings",
+   "fieldtype": "Section Break",
+   "label": "Cell Mappings"
+  },
+  {
+   "fieldname": "mapping_help",
+   "fieldtype": "HTML",
+   "label": "Mapping Help",
+   "options": "<p class='text-muted'>Cells set with the <b>Visual Mapper</b> button. They are applied on top of the uploaded file, which stays unchanged. A mapping replaces anything typed in that cell of the file.</p>"
+  },
+  {
+   "fieldname": "mappings",
+   "fieldtype": "Table",
+   "label": "Cell Mappings",
+   "options": "XF Cell Mapping"
+  },
+  {
+   "collapsible": 1,
    "depends_on": "eval:doc.format_type=='Template'",
    "fieldname": "section_break_post_process",
    "fieldtype": "Section Break",
@@ -150,7 +173,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-27 20:57:24.253427",
+ "modified": "2026-12-02 21:41:27.629730",
  "modified_by": "Administrator",
  "module": "XcelForm",
  "name": "XF Excel Format",
@@ -166,6 +189,18 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "XF Format Designer",
    "share": 1,
    "write": 1
   }
