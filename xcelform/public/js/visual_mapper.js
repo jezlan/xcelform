@@ -13,6 +13,7 @@ xcelform.VisualMapper = class VisualMapper {
 		});
 		this.selected = null;
 		this.sheet_index = 0;
+		this.suggested = new Set();
 	}
 
 	key(sheet, cell) {
@@ -67,6 +68,7 @@ xcelform.VisualMapper = class VisualMapper {
 				.xf-grid td.xf-selected { outline: 2px solid var(--blue-600); outline-offset: -2px; }
 				.xf-grid td.xf-has-ph { box-shadow: inset 3px 0 0 var(--blue-400); }
 				.xf-grid td.xf-mapped { box-shadow: inset 3px 0 0 var(--green-500); }
+				.xf-grid td.xf-suggested { box-shadow: inset 3px 0 0 var(--orange-500); background-image: linear-gradient(rgba(255,152,0,.08), rgba(255,152,0,.08)); }
 				.xf-grid .xf-repeat { color: var(--green-600); font-size: 10px; display: block; }
 				.xf-side { width: 340px; flex: none; display: flex; flex-direction: column; gap: 8px; }
 				.xf-fields { overflow: auto; max-height: 34vh; border: 1px solid var(--border-color); border-radius: 6px; }
@@ -81,9 +83,11 @@ xcelform.VisualMapper = class VisualMapper {
 				<div class="xf-toolbar">
 					<div class="xf-tabs"></div>
 					<div class="xf-sample" style="min-width: 260px"></div>
+					<button class="btn btn-sm btn-default xf-suggest" style="margin-bottom: 1rem">✨ ${__("Suggest from Sample")}</button>
 					<div class="xf-legend">
 						<span><b style="color: var(--blue-500)">▍</b> ${__("Placeholder in the file")}</span>
 						<span><b style="color: var(--green-500)">▍</b> ${__("Mapped here")}</span>
+						<span><b style="color: var(--orange-500)">▍</b> ${__("Suggested, please check")}</span>
 						<span style="color: var(--green-600)">↻ ${__("Row repeats")}</span>
 					</div>
 				</div>
@@ -94,6 +98,7 @@ xcelform.VisualMapper = class VisualMapper {
 			</div>`);
 		this.$body = $body;
 
+		$body.find(".xf-suggest").on("click", () => this.suggest());
 		this.sample = frappe.ui.form.make_control({
 			parent: $body.find(".xf-sample"),
 			df: {
@@ -196,8 +201,9 @@ xcelform.VisualMapper = class VisualMapper {
 				const original = sheet.cells[cell] || {};
 				const { text, mapped } = this.content(cell);
 				const [rowspan, colspan] = spans[`${r}:${c}`] || [1, 1];
+				const suggested = this.suggested.has(this.key(sheet.title, cell));
 				const classes = [
-					mapped ? "xf-mapped" : text.includes("{{") ? "xf-has-ph" : "",
+					suggested ? "xf-suggested" : mapped ? "xf-mapped" : text.includes("{{") ? "xf-has-ph" : "",
 					this.selected === cell ? "xf-selected" : "",
 				].join(" ");
 				const style = [
@@ -311,10 +317,55 @@ xcelform.VisualMapper = class VisualMapper {
 		}
 		const original = (this.sheet().cells[cell] || {}).v || "";
 		const key = this.key(sheet, cell);
+		this.suggested.delete(key);
 		if (text === original) delete this.mappings[key];
 		else this.mappings[key] = text;
 		this.render_grid();
 		this.render_side();
+	}
+
+	async suggest() {
+		const sample_name = this.sample.get_value();
+		if (!sample_name) {
+			frappe.msgprint(
+				__("Pick the {0} that the uploaded file was made from, then click Suggest from Sample.", [
+					__(this.frm.doc.doc_type),
+				])
+			);
+			return;
+		}
+		const result = await frappe.xcall(
+			`${this.api}.suggest_from_sample`,
+			{ format_name: this.frm.doc.name, sample_name },
+			"GET",
+			{ freeze: true, freeze_message: __("Comparing the file with {0}...", [sample_name]) }
+		);
+		let added = 0;
+		result.mappings.forEach((m) => {
+			const key = this.key(m.sheet, m.cell);
+			if (key in this.mappings) return; // never overwrite the user's own mapping
+			this.mappings[key] = m.expression;
+			this.suggested.add(key);
+			added++;
+		});
+		this.render_grid();
+		this.render_side();
+
+		const s = result.summary;
+		const esc = frappe.utils.escape_html;
+		const lines = [__("{0} cells mapped from {1}.", [s.mapped, esc(sample_name)])];
+		Object.entries(s.repeating || {}).forEach(([table, rows]) =>
+			lines.push(__("Rows repeating for {0}: {1}", [esc(table), esc(rows.join(", "))]))
+		);
+		if ((s.hidden || []).length) {
+			lines.push(__("Extra sample rows hidden in the export: {0}", [esc(s.hidden.join(", "))]));
+		}
+		lines.push(
+			added
+				? __("Suggested cells are marked in orange. Check them, fix any that are wrong, then Save Mappings.")
+				: __("Nothing new to suggest.")
+		);
+		frappe.msgprint({ title: __("Suggestions"), message: lines.join("<br>"), indicator: "green" });
 	}
 
 	mapping_rows() {

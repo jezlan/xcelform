@@ -29,7 +29,32 @@ app_license = "mit"
 app_include_js = [
 	"/assets/xcelform/js/add_custom_button.js",
 	"/assets/xcelform/js/report_export.js",
+	"/assets/xcelform/js/list_export.js",
 ]
+
+after_install = "xcelform.setup.after_install"
+after_migrate = "xcelform.setup.after_migrate"
+boot_session = "xcelform.boot.boot_session"
+
+doc_events = {
+	"*": {"on_submit": "xcelform.integrations.submit.attach_on_submit"},
+	"XF Excel Format": {
+		"on_update": "xcelform.integrations.submit.clear_cache",
+		"on_trash": "xcelform.integrations.submit.clear_cache",
+	},
+	"Notification": {"validate": "xcelform.integrations.notification.validate_notification"},
+	"Auto Email Report": {"validate": "xcelform.integrations.auto_email_report.validate_auto_email_report"},
+}
+
+override_doctype_class = {
+	"Notification": "xcelform.integrations.notification.XcelFormNotification",
+	"Auto Email Report": "xcelform.integrations.auto_email_report.XcelFormAutoEmailReport",
+}
+
+doctype_js = {
+	"Notification": "public/js/notification.js",
+	"Auto Email Report": "public/js/auto_email_report.js",
+}
 
 # include js, css files in header of web template
 # web_include_css = "/assets/xcelform/css/xcelform.css"

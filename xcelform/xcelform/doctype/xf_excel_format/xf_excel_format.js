@@ -16,6 +16,7 @@ frappe.ui.form.on("XF Excel Format", {
 			frm.set_df_property("format_type", "options", ["Template"]);
 			frm.set_df_property("post_process_script", "read_only", 1);
 		}
+		frappe.require("/assets/xcelform/js/format_io.js", () => xcelform.format_io.add_export(frm));
 		frm.events.add_starter_button(frm);
 		frm.events.add_mapper_button(frm);
 	},

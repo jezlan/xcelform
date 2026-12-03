@@ -34,12 +34,16 @@ function validate_excel_format(values) {
 
 function show_excel_format_dialog(frm) {
   frappe.call({
-    method: "xcelform.xcelform.hooks.xf_excel_utils.get_default_excel_format",
+    method: "xcelform.xcelform.hooks.xf_excel_utils.get_formats",
     args: {
       doctype: frm.doc.doctype,
     },
     callback: function (r) {
-      let default_format = r.message || "";
+      const formats = r.message || [];
+      if (!formats.length) {
+        frappe.msgprint(__("No enabled Excel format exists for {0}.", [__(frm.doc.doctype)]));
+        return;
+      }
 
       let d = new frappe.ui.Dialog({
         title: __("Select Excel Format"),
@@ -47,15 +51,10 @@ function show_excel_format_dialog(frm) {
           {
             label: __("Excel Format"),
             fieldname: "excel_format",
-            fieldtype: "Link",
-            options: "XF Excel Format",
-            default: default_format,
-            get_query: () => ({
-              filters: {
-                doc_type: frm.doc.doctype,
-                enable: 1,
-              },
-            }),
+            fieldtype: "Select",
+            options: formats.map((f) => f.name),
+            default: formats[0].name,
+            reqd: 1,
           },
           {
             label: __("Attach to Document"),

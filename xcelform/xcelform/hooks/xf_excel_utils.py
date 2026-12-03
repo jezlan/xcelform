@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
-from xcelform.core.output import download_response, preview_response, workbook_bytes
+from xcelform.core.output import download_response, preview_response, save_private_file, workbook_bytes
 from xcelform.core.pipeline import FORMAT_FIELDS, build_workbook, get_mappings, render_file_name
 from xcelform.core.preview import generate_excel_preview, rgb_to_hex  # noqa: F401 - kept for existing imports
 from xcelform.core.starter import build_starter_template
@@ -19,28 +19,39 @@ def export_to_xf_excel(doctype, doc_name, excel_format=None, attach=False, downl
 
     doc = get_document(doctype, doc_name, for_write=attach)
     fmt = get_document_format(doctype, excel_format)
-    context = {"doc": doc}
-    wb = build_workbook(fmt, context, get_tables(doc))
+    wb, file_name = build_document_workbook(doc, fmt)
 
     if is_preview:
         return preview_response(wb)
-
-    file_name = render_file_name(fmt.file_name_pattern, context, f"XF_Excel_{doctype}_{doc_name}")
     if attach:
-        file_doc = frappe.get_doc(
-            {
-                "doctype": "File",
-                "file_name": file_name,
-                "attached_to_doctype": doctype,
-                "attached_to_name": doc_name,
-                "is_private": 1,
-                "content": workbook_bytes(wb).getvalue(),
-            }
-        )
-        file_doc.save(ignore_permissions=True)
-        return file_doc.file_url
-
+        return save_private_file(workbook_bytes(wb).getvalue(), file_name, doc).file_url
     download_response(wb, file_name)
+
+
+def build_document_workbook(doc, fmt):
+    """The filled workbook and its file name for one document. No permission check here."""
+    context = {"doc": doc}
+    wb = build_workbook(fmt, context, get_tables(doc))
+    return wb, render_file_name(fmt.file_name_pattern, context, f"XF_Excel_{doc.doctype}_{doc.name}")
+
+
+def attach_document_file(doc, fmt):
+    wb, file_name = build_document_workbook(doc, fmt)
+    return save_private_file(workbook_bytes(wb).getvalue(), file_name, doc)
+
+
+@frappe.whitelist()
+def get_formats(doctype):
+    """Enabled formats for `doctype`, default first, for anyone who can read that doctype."""
+    if not frappe.has_permission(doctype, "read"):
+        return []
+    return frappe.get_all(
+        "XF Excel Format",
+        filters={"doc_type": doctype, "enable": 1},
+        fields=["name", "is_default", "format_type"],
+        order_by="is_default desc, name asc",
+        ignore_permissions=True,
+    )
 
 
 @frappe.whitelist()

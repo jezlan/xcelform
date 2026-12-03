@@ -13,7 +13,6 @@ Expressions run in Frappe's sandboxed Jinja environment, the same one print form
 import datetime
 import html
 import re
-from bisect import bisect_left
 from copy import copy
 from io import BytesIO
 
@@ -47,22 +46,61 @@ def fill_template(content, context, repeat_sources=None, mappings=None):
     with the name bound to the current record. `mappings` (from the visual mapper) set
     the content of cells before filling, so the uploaded file itself stays untouched.
     """
-    repeat_sources = repeat_sources or {}
     wb = load_template(content)
     apply_mappings(wb, mappings)
+    return fill_workbook(wb, context, repeat_sources)
+
+
+def fill_workbook(wb, context, repeat_sources=None, sheet_contexts=None):
+    """Fill a loaded template workbook in place and return it.
+
+    `sheet_contexts` maps a sheet title to its own (context, repeat_sources), so one
+    workbook can hold one filled sheet per document.
+    """
     env = template_env()
-    base_context = {**repeat_sources, **context}
+    sheet_contexts = sheet_contexts or {}
+    plans = []
+    for ws in wb.worksheets:
+        sheet_context, sheet_sources = sheet_contexts.get(ws.title, (context, repeat_sources))
+        sheet_sources = sheet_sources or {}
+        base_context = {**template_helpers(), **sheet_sources, **sheet_context}
+        plans.append((_SheetPlan(ws, env, sheet_sources), base_context, sheet_sources))
+    row_maps = {plan.ws.title: plan.row_map for plan, _context, _sources in plans}
 
-    sheets = [_SheetPlan(ws, env, repeat_sources) for ws in wb.worksheets]
-    row_maps = {plan.ws.title: plan.row_map for plan in sheets}
-
-    for plan in sheets:
+    for plan, _context, _sources in plans:
         plan.rewrite(row_maps)
     _remap_defined_names(wb.defined_names, None, row_maps)
 
-    for plan in sheets:
-        plan.render(base_context, repeat_sources)
+    for plan, base_context, sheet_sources in plans:
+        plan.render(base_context, sheet_sources)
     return wb
+
+
+class TemplateImage:
+    """Returned by `image()` in a cell: the picture is placed at that cell."""
+
+    def __init__(self, file_url, width=None, height=None):
+        self.file_url, self.width, self.height = file_url, width, height
+
+    def __str__(self):
+        return ""
+
+
+class HideRow:
+    """Returned by `hide_row_if()`: hides the row in the exported file when true."""
+
+    def __init__(self, hide):
+        self.hide = bool(hide)
+
+    def __str__(self):
+        return ""
+
+
+def template_helpers():
+    return {
+        "image": lambda file_url, width=None, height=None: TemplateImage(file_url, width, height),
+        "hide_row_if": lambda condition: HideRow(condition),
+    }
 
 
 def load_template(content):
@@ -148,35 +186,50 @@ def repeat_sources_used(ast, repeat_names):
 
 
 class _RowMap:
-    """Where each template row ends up once repeating rows are expanded."""
+    """Where each template row ends up once repeating rows are expanded.
 
-    def __init__(self, counts):
-        self.rows = sorted(counts)
-        self.counts = counts
-        self.extra_before = []  # extra rows added above each repeating row
-        extra = 0
-        for row in self.rows:
-            self.extra_before.append(extra)
-            extra += counts[row] - 1
+    `blocks` are (first_row, last_row, count): rows first_row..last_row repeat together,
+    `count` times, so a two-row item layout stays two rows per item.
+    """
 
-    def first(self, row):
-        index = bisect_left(self.rows, row)
-        if index < len(self.rows) and self.rows[index] == row:
-            return row + self.extra_before[index]
-        return row + (self.extra_before[index - 1] + self.counts[self.rows[index - 1]] - 1 if index else 0)
-
-    def count(self, row):
-        return self.counts.get(row, 1)
-
-    def last(self, row):
-        return self.first(row) + self.count(row) - 1
+    def __init__(self, blocks, max_row):
+        self.map = {}
+        self.block_of = {}
+        starts = {block[0]: block for block in blocks}
+        out, row = 1, 1
+        while row <= max_row:
+            if row in starts:
+                first, last, count = starts[row]
+                size = last - first + 1
+                for offset in range(size):
+                    self.map[first + offset] = [out + i * size + offset for i in range(count)]
+                    self.block_of[first + offset] = (first, last)
+                out += size * count
+                row = last + 1
+            else:
+                self.map[row] = [out]
+                out += 1
+                row += 1
+        self.extra = out - 1 - max_row
 
     def targets(self, row):
-        first = self.first(row)
-        return range(first, first + self.count(row))
+        return self.map.get(row) or [row + self.extra]
+
+    def first(self, row):
+        return self.targets(row)[0]
+
+    def last(self, row):
+        return self.targets(row)[-1]
+
+    def count(self, row):
+        return len(self.targets(row))
+
+    def block_rows(self, row):
+        block = self.block_of.get(row)
+        return set(range(block[0], block[1] + 1)) if block else set()
 
     def shifts(self):
-        return any(count != 1 for count in self.counts.values())
+        return any(targets != [row] for row, targets in self.map.items())
 
 
 class _SheetPlan:
@@ -221,10 +274,19 @@ class _SheetPlan:
                 )
             self.cells.append([cell.coordinate, expression, text, compiled[key], source, cell.row])
 
-        # A repeating row is written once per record; with no records it stays as one blank row,
-        # so formulas that point at it keep working.
+        # Neighbouring rows that use the same table repeat together as one block. A block is
+        # written once per record; with no records it stays as blank rows, so formulas that
+        # point at it keep working.
+        blocks = []
+        for row in sorted(self.row_sources):
+            source = self.row_sources[row]
+            if blocks and blocks[-1][1] == row - 1 and blocks[-1][2] == source:
+                blocks[-1][1] = row
+            else:
+                blocks.append([row, row, source])
         self.row_map = _RowMap(
-            {row: max(len(repeat_sources[source] or []), 1) for row, source in self.row_sources.items()}
+            [(first, last, max(len(repeat_sources[source] or []), 1)) for first, last, source in blocks],
+            max(ws.max_row, max(self.row_sources, default=0)),
         )
 
     # Layout
@@ -258,23 +320,24 @@ class _SheetPlan:
         _remap_defined_names(ws.defined_names, ws.title, row_maps)
 
     def _remap_cell_formula(self, cell, value, template_row, index, row_maps):
-        own_row = template_row if template_row in self.row_sources else None
+        own_rows = self.row_map.block_rows(template_row)
         if isinstance(value, ArrayFormula):
-            text = remap_formula(value.text, self.ws.title, row_maps, own_row, index)
+            text = remap_formula(value.text, self.ws.title, row_maps, own_rows, index)
             ref = remap_range(CellRange(value.ref), self.row_map)
             cell.value = ArrayFormula(ref.coord, text)
         elif cell.data_type == "f" and isinstance(value, str):
-            cell.value = remap_formula(value, self.ws.title, row_maps, own_row, index)
+            cell.value = remap_formula(value, self.ws.title, row_maps, own_rows, index)
 
     def _remap_merges(self):
         ws, row_map = self.ws, self.row_map
         ranges = []
         for merged in ws.merged_cells.ranges:
-            if merged.min_row == merged.max_row and merged.min_row in self.row_sources:
-                # A merge inside a repeating row is repeated with it.
-                for target_row in row_map.targets(merged.min_row):
+            block = row_map.block_of.get(merged.min_row)
+            if block and block == row_map.block_of.get(merged.max_row):
+                # A merge inside a repeating block is repeated with it.
+                for first, last in zip(row_map.targets(merged.min_row), row_map.targets(merged.max_row), strict=True):
                     ranges.append(
-                        CellRange(min_col=merged.min_col, max_col=merged.max_col, min_row=target_row, max_row=target_row)
+                        CellRange(min_col=merged.min_col, max_col=merged.max_col, min_row=first, max_row=last)
                     )
             else:
                 ranges.append(remap_range(merged, row_map))
@@ -359,7 +422,67 @@ class _SheetPlan:
                         ),
                         title=_("Template error"),
                     )
-                _write_value(cell, value)
+                if isinstance(value, TemplateImage):
+                    cell.value = None
+                    _place_image(ws, cell, value)
+                elif isinstance(value, HideRow):
+                    cell.value = None
+                    if value.hide:
+                        ws.row_dimensions[target_row].hidden = True
+                else:
+                    _write_value(cell, value)
+
+
+def _place_image(ws, cell, picture):
+    """Put a picture from a File at `cell`, scaled to fit the cell (or its merged range)."""
+    from PIL import Image as PILImage
+    from openpyxl.drawing.image import Image
+
+    content = _read_image(picture.file_url)
+    if not content:
+        return
+    box_width, box_height = _cell_box(ws, cell)
+    with PILImage.open(BytesIO(content)) as source:
+        width, height = source.size
+    if picture.width or picture.height:
+        width, height = picture.width or width * picture.height / height, picture.height or height * picture.width / width
+    else:
+        scale = min(box_width / width, box_height / height, 1)
+        width, height = width * scale, height * scale
+    image = Image(BytesIO(content))
+    image.width, image.height = int(width), int(height)
+    ws.add_image(image, cell.coordinate)
+
+
+def _read_image(file_url):
+    """Bytes of an image File the user may read. Only files stored in this site are used."""
+    if not file_url or not isinstance(file_url, str) or not file_url.startswith(("/files/", "/private/files/")):
+        return None
+    name = frappe.db.get_value("File", {"file_url": file_url}, "name")
+    if not name:
+        return None
+    file_doc = frappe.get_doc("File", name)
+    if file_doc.is_private and not file_doc.is_downloadable():
+        return None
+    try:
+        with open(file_doc.get_full_path(), "rb") as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+def _cell_box(ws, cell):
+    """Width and height in pixels of a cell, or of the merged range it starts."""
+    from openpyxl.utils import get_column_letter
+
+    min_col = max_col = cell.column
+    min_row = max_row = cell.row
+    for merged in ws.merged_cells.ranges:
+        if merged.min_row == cell.row and merged.min_col == cell.column:
+            max_col, max_row = merged.max_col, merged.max_row
+    width = sum((ws.column_dimensions[get_column_letter(c)].width or 8.43) * 7 + 5 for c in range(min_col, max_col + 1))
+    height = sum((ws.row_dimensions[r].height or 15) * 4 / 3 for r in range(min_row, max_row + 1))
+    return width, height
 
 
 def _write_value(cell, value):
@@ -420,11 +543,11 @@ def _remap_defined_names(defined_names, sheet, row_maps):
 # References
 
 
-def remap_formula(formula, sheet, row_maps, own_row=None, index=0):
+def remap_formula(formula, sheet, row_maps, own_rows=(), index=0):
     """Move the row numbers in a formula to where those rows ended up.
 
-    A reference to the formula's own repeating row (like `=B5*C5` in row 5) points at the
-    same copy of that row. Ranges stretch over repeated rows.
+    A reference to the formula's own repeating row or block (like `=B5*C5` in row 5) points
+    at the same copy of it. Ranges stretch over repeated rows.
     """
     has_equals = formula.startswith("=")
     try:
@@ -435,7 +558,7 @@ def remap_formula(formula, sheet, row_maps, own_row=None, index=0):
     changed = False
     for token in tokens.items:
         if token.type == Token.OPERAND and token.subtype == Token.RANGE:
-            new_value = _remap_reference(token.value, sheet, row_maps, own_row, index)
+            new_value = _remap_reference(token.value, sheet, row_maps, own_rows, index)
             if new_value != token.value:
                 token.value = new_value
                 changed = True
@@ -445,7 +568,7 @@ def remap_formula(formula, sheet, row_maps, own_row=None, index=0):
     return rendered if has_equals else rendered[1:]
 
 
-def _remap_reference(reference, sheet, row_maps, own_row, index):
+def _remap_reference(reference, sheet, row_maps, own_rows, index):
     prefix, address = "", reference
     if "!" in reference:
         prefix, address = reference.rsplit("!", 1)
@@ -467,13 +590,13 @@ def _remap_reference(reference, sheet, row_maps, own_row, index):
     if len(parts) == 1 and not matches[0].group("col"):
         return reference
 
-    own = own_row is not None and target_sheet == sheet
+    own = bool(own_rows) and target_sheet == sheet
     new_parts = []
     for position, match in enumerate(matches):
         row = match.group("row")
         if row:
             row = int(row)
-            if own and row == own_row and not match.group("row_abs"):
+            if own and row in own_rows and not match.group("row_abs"):
                 row = row_map.targets(row)[index] if index < row_map.count(row) else row_map.first(row)
             elif position == len(matches) - 1 and len(matches) > 1:
                 row = row_map.last(row)

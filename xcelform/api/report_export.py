@@ -29,9 +29,16 @@ def export_report(report_name, filters=None, excel_format=None, is_preview=False
 
     Returns preview HTML when `is_preview` is set, otherwise sends the .xlsx file.
     """
+    wb, file_name, _report = build_report_workbook(report_name, filters, excel_format)
+    if cint(is_preview):
+        return preview_response(wb)
+    download_response(wb, file_name)
+
+
+def build_report_workbook(report_name, filters=None, excel_format=None):
+    """Run the report and fill the format. Returns (workbook, file name, report data)."""
     fmt = get_report_format(report_name, excel_format)
     report = get_report_data(report_name, filters)
-
     context = {
         "report_name": report.report_name,
         "filters": report.filters,
@@ -40,11 +47,7 @@ def export_report(report_name, filters=None, excel_format=None, is_preview=False
         "total_row": report.total_row,
     }
     wb = build_workbook(fmt, context, {"data": report.data})
-
-    if cint(is_preview):
-        return preview_response(wb)
-
-    download_response(wb, render_file_name(fmt.file_name_pattern, context, f"{report_name} {nowdate()}"))
+    return wb, render_file_name(fmt.file_name_pattern, context, f"{report_name} {nowdate()}"), report
 
 
 def can_open_report(report_name):

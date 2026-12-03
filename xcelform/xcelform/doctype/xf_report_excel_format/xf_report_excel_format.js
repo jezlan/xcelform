@@ -18,6 +18,7 @@ frappe.ui.form.on("XF Report Excel Format", {
 			frm.set_df_property("format_type", "options", ["Template"]);
 			frm.set_df_property("post_process_script", "read_only", 1);
 		}
+		frappe.require("/assets/xcelform/js/format_io.js", () => xcelform.format_io.add_export(frm));
 		if (!frm.is_new() && frm.doc.report) {
 			frm.add_custom_button(__("Open Report"), () => {
 				frappe.set_route("query-report", frm.doc.report);
