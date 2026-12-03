@@ -25,6 +25,11 @@ You are welcome to **test, explore, and contribute**! 🚀
 ✅ **Report Export:** Export Script, Query and Custom Reports to Excel with your own format, using the filters applied on screen  
 ✅ **Excel Templates (no code):** Upload the client's own Excel file with `{{ placeholders }}` and XcelForm fills in the values  
 ✅ **Visual Mapper:** Click a cell, pick a field, preview with a real document. No placeholders to type  
+✅ **Smart Mapping:** Upload last month's filled invoice, pick that invoice, and XcelForm maps the cells for you  
+✅ **Bulk Export:** Export selected documents from any list as a ZIP or one workbook with a sheet each  
+✅ **Automation:** Attach on submit, attach to Notifications, send with Auto Email Report  
+✅ **Share formats:** Export and import formats (with their template) as a single `.json` file  
+✅ **REST API** for other systems, and a translation file for your language  
 
 ---
 
@@ -64,6 +69,51 @@ No need to type placeholders. Upload the client's file as it is, then map its ce
 Mappings are stored in the format's **Cell Mappings** table and applied on top of the uploaded file, which never changes. A mapping replaces anything typed in that cell of the file.
 
 **XF Format Designer role:** give it to people who build formats but should not write Python. They can create and edit Template formats, use the Visual Mapper and download starter templates. Script formats and post-process scripts stay with System Managers.
+
+---
+
+## ✨ **Smart Mapping from a filled sample**
+Clients usually send a filled example, such as last month's invoice, not a blank template.
+
+1. Upload that filled file as the template of a new Template format and save.
+2. Open **Visual Mapper**, pick the matching document (the invoice the file was made from) and click **✨ Suggest from Sample**.
+3. XcelForm compares every cell with the document: `Al Noor Trading` becomes `{{ doc.customer_name }}`, the first item row becomes the repeating `items` row, and extra sample item rows are hidden. Suggested cells are marked orange.
+4. Check them, then **Save Mappings**.
+
+## 🧱 **More template tools**
+| In a cell | Result |
+|---|---|
+| `{{ image(doc.company_logo) }}` | Places the picture at the cell, fitted to the cell or its merged range. Only files stored in the site are used. `image(url, width=120)` sets a size |
+| `{{ hide_row_if(not doc.discount_amount) }}` | Hides the row in the exported file when the condition is true |
+| Two neighbouring rows using `items` | Repeat together as one block, for example an item line plus a description line |
+
+## 📦 **Bulk export, automation and sharing**
+- **List view:** select documents → **Actions → XF Excel Export** → one file per document (ZIP) or one workbook with a sheet per document. Over 50 documents are built in the background and you get a notification with the file.
+- **Attach on Submit:** tick it on a format and the Excel file is attached to every submitted document. A failure never blocks the submission; it goes to the Error Log.
+- **Notifications:** set **Attach XcelForm Excel** on a Notification to email the file (it is also attached to the document).
+- **Auto Email Report:** set **XcelForm Excel Format** to send the report on schedule as your designed file.
+- **Share a format:** form menu **⋯ → Export as .json** (settings, mappings and template in one file); list view **Import Format** to load it on another site.
+
+## 🔌 **REST API**
+Use an API key and secret (User → API Access). The same permissions as the desk apply.
+```bash
+# one document
+curl -H "Authorization: token KEY:SECRET" -o invoice.xlsx \
+  "https://your-site/api/method/xcelform.api.v1.document?doctype=Sales%20Invoice&name=ACC-SINV-2026-00001"
+# formats for a doctype or report
+curl -H "Authorization: token KEY:SECRET" "https://your-site/api/method/xcelform.api.v1.formats?doctype=Sales%20Invoice"
+# several documents as a ZIP (or mode=sheets)
+curl -X POST -H "Authorization: token KEY:SECRET" -o invoices.zip \
+  -d 'doctype=Sales Invoice' -d 'names=["ACC-SINV-2026-00001","ACC-SINV-2026-00002"]' -d mode=zip \
+  "https://your-site/api/method/xcelform.api.v1.documents"
+# a report with filters
+curl -H "Authorization: token KEY:SECRET" -o register.xlsx -G \
+  --data-urlencode 'report_name=Sales Register' --data-urlencode 'filters={"company":"My Co","from_date":"2026-01-01","to_date":"2026-12-31"}' \
+  "https://your-site/api/method/xcelform.api.v1.report"
+```
+
+## 🌍 **Translations**
+All labels and messages are in `xcelform/locale/main.pot`. Add your language with `bench update-po-files --app xcelform --locale ar` and translate the `.po` file.
 
 ---
 
