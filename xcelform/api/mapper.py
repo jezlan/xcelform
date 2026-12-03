@@ -11,6 +11,7 @@ from openpyxl.utils import get_column_letter
 from xcelform.core.output import preview_response
 from xcelform.core.pipeline import read_template
 from xcelform.core.preview import rgb_to_hex
+from xcelform.core.suggest import suggest_mappings
 from xcelform.core.template import fill_template, load_template
 from xcelform.sources.document import get_document, get_tables
 
@@ -65,6 +66,16 @@ def preview_mapping(format_name, sample_name, mappings=None):
         read_template(excel_format.template_file), {"doc": sample}, get_tables(sample), mappings or []
     )
     return preview_response(wb)
+
+
+@frappe.whitelist()
+def suggest_from_sample(format_name, sample_name):
+    """Compare the uploaded (filled) file with `sample_name` and suggest cell mappings."""
+    excel_format = _get_format(format_name)
+    sample = get_document(excel_format.doc_type, sample_name)
+    wb = load_template(read_template(excel_format.template_file))
+    mappings, summary = suggest_mappings(wb, sample)
+    return {"mappings": mappings, "summary": summary}
 
 
 def _get_format(format_name):

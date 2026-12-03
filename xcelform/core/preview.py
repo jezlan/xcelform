@@ -37,6 +37,8 @@ def generate_excel_preview(output):
 
     parts = ["<table border='1' style='border-collapse: collapse; width: 100%; text-align: center;'>"]
     for row_idx, row in enumerate(ws.iter_rows(), start=1):
+        if row_idx in ws.row_dimensions and ws.row_dimensions[row_idx].hidden:
+            continue  # rows hidden with hide_row_if()
         parts.append("<tr>")
         for col_idx, cell in enumerate(row, start=1):
             if (row_idx, col_idx) in covered:
